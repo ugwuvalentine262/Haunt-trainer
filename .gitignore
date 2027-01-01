@@ -4,3 +4,4 @@ bin/
 *.exe
 *.json
 !sample/*.json
+*.bin
