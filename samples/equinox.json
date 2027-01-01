@@ -1,0 +1,25 @@
+{
+  "mode": "offline",
+  "trainset": "dataset.json",
+  "testset": ["dataset.json"],
+  "model": "model.bin",
+  "hyperparameters": {
+    "learning_rate": 1.0,
+    "min_accuracy": 0.5,
+    "min_precision": 0.5,
+    "min_samples_split": 4,
+    "min_samples_leaf": 2,
+    "max_population": 5,
+    "min_correct": 10,
+    "max_retries": 3,
+    "max_similarity": 0.7,
+    "test_budgets": [{"complexity": 2, "attempts": 8}, {"complexity": 3, "attempts": 20}],
+    "bound_table_max_exponent": 16,
+    "time_limit_ms": 100,
+    "max_derived_concepts_for_matching": 20,
+    "max_tree_prediction": 2,
+    "goal_concepts": [1928]
+  },
+  "log": null,
+  "report": "report.json"
+}
