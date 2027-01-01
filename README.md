@@ -109,6 +109,12 @@ from the root of Haunt-trainer. Do not create generated files inside `samples/`.
 Build and run Haunt's smoke test with:
 
 ```sh
+make test
+```
+
+If GNU make is unavailable, use CMake directly:
+
+```sh
 cmake -P build.cmake
 cd build
 ctest -C Release --output-on-failure
@@ -116,3 +122,15 @@ ctest -C Release --output-on-failure
 
 The smoke test checks dataset size, goal metadata, board facts, certainty
 filtering, the game limit, and invalid input handling.
+
+## Make commands
+
+Run `make help` for a quick command reference. The main commands are:
+
+```text
+make        Build Haunt
+make test   Build Haunt and run the smoke test
+make clean  Remove the build directory
+```
+
+Useful options include `BUILD_TYPE=Debug`, `BUILD_DIR=out`, and `JOBS=4`.

@@ -4,7 +4,7 @@
 #
 # USAGE
 #   make            configure with CMake and build
-#   make check      build, then run the smoke test (small dataset)
+#   make test       build, then run the smoke test (small dataset)
 #   make clean      delete the build directory
 #   make help       show this list
 #
@@ -48,7 +48,7 @@ CTEST      ?= ctest
 
 # "Phony" targets are commands, not files. Declaring them stops make from
 # getting confused if a file with the same name ever exists.
-.PHONY: all configure build check clean help
+.PHONY: all configure build test clean help
 
 # The first target is the default one: plain `make` runs `all`, which performs
 # BOTH steps (`build` depends on `configure`, so configure always runs first,
@@ -73,7 +73,7 @@ build: configure
 
 # Run the smoke test defined in CMakeLists.txt (tests/smoke.cmake).
 # `cmake -E chdir` changes folder in a portable way (no `cd` needed).
-check: all
+test: all
 	$(CMAKE) -E chdir $(BUILD_DIR) $(CTEST) -C $(BUILD_TYPE) --output-on-failure
 
 # Remove everything that `make` created. `cmake -E rm -rf` works everywhere
@@ -81,10 +81,21 @@ check: all
 clean:
 	$(CMAKE) -E rm -rf $(BUILD_DIR)
 
-# Print the usage summary.
+# Print a concise, beginner-friendly usage summary.
 help:
-	@echo make          configure and build
-	@echo make check    build and run the smoke test
-	@echo make clean    remove the build folder
-	@echo Options: BUILD_TYPE=Debug or Release, BUILD_DIR=folder, JOBS=n
-	@echo No make? Use: cmake -P build.cmake
+	@echo Haunt-trainer commands:
+	@echo   make             Build Haunt in build/bin/
+	@echo   make test        Build Haunt and run the smoke test
+	@echo   make clean       Remove the build directory
+	@echo   make help        Show this help
+	@echo
+	@echo Options:
+	@echo   BUILD_TYPE=Debug or Release   Select the build type, default Release
+	@echo   BUILD_DIR=folder              Use a different build directory, default build
+	@echo   JOBS=n                        Set the number of parallel build jobs
+	@echo
+	@echo Examples:
+	@echo   make BUILD_TYPE=Debug
+	@echo   make BUILD_DIR=out JOBS=4
+	@echo
+	@echo Without GNU make, use: cmake -P build.cmake

@@ -82,7 +82,7 @@ else()
 endif()
 
 # ---- Tests (optional) --------------------------------------------------------
-# `ctest` (or `make check`) runs a quick end-to-end smoke test written as a
+# `ctest` (or `make test`) runs a quick end-to-end smoke test written as a
 # CMake script, so it needs no shell and works on every platform.
 enable_testing()
 add_test(NAME smoke
