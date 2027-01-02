@@ -7,12 +7,19 @@ the command line afterward to train and evaluate the model.
 ## Workflow
 
 ```text
-Haunt dataset generator  ->  dataset.json  ->  equinox-learner  ->  model.bin
+make generate  ->  trainset.json and testset.json  ->  make train  ->  model.bin
+```
+
+The complete workflow can also be run with one command:
+
+```sh
+make pipeline
 ```
 
 The repository contains two example configuration files:
 
-- `samples/datagen.json` configures Haunt.
+- `samples/traingen.json` configures Haunt for training data.
+- `samples/testgen.json` configures Haunt for test data.
 - `samples/equinox.json` configures Equinox's offline learner.
 
 The `samples/` folder contains tracked configuration files only. Generated
@@ -43,22 +50,21 @@ Windows:     build/bin/haunt.exe
 macOS/Linux: build/bin/haunt
 ```
 
-## 2. Generate the dataset
+## 2. Generate the training and test datasets
 
-Run Haunt with the example configuration:
+Generate both datasets with one command:
 
 ```sh
-build/bin/haunt samples/datagen.json
+make generate
 ```
 
-On Windows Command Prompt, use:
+This builds Haunt if necessary, then runs it twice:
 
-```bat
-build\bin\haunt.exe samples\datagen.json
-```
+- `samples/traingen.json` creates `trainset.json`.
+- `samples/testgen.json` creates `testset.json`.
 
-This reads [samples/datagen.json](samples/datagen.json) and writes the dataset
-to `dataset.json` in the project root.
+Both output files are written to the project root. The `samples/` folder is not
+modified.
 
 Haunt plays random self-play games. Draws are discarded, and the winning
 player's moves become labelled samples. Certainty decays for earlier winning
@@ -66,13 +72,16 @@ moves.
 
 ## 3. Train the Equinox model
 
-After the dataset has been generated, run:
+After generating the datasets, run:
 
 ```sh
-equinox-learner -c samples/equinox.json
+make train
 ```
 
-The learner reads `dataset.json`, trains an ensemble of decision trees,
+To generate the datasets and train the model in one step, use `make pipeline`.
+
+This runs `equinox-learner` with [samples/equinox.json](samples/equinox.json).
+The learner reads `trainset.json` and `testset.json`, trains an ensemble of decision trees,
 tests the model, and writes:
 
 - `model.bin` - the trained Equinox model
@@ -87,29 +96,45 @@ The complete learner configuration is in
 hyperparameter fields, but fields set to `"default"` use Equinox's built-in
 defaults.
 
+If `equinox-learner` is not on `PATH`, provide its path as a Make variable:
+
+```sh
+make train EQUINOX_LEARNER=/path/to/equinox-learner
+```
+
 ## Configuration files
 
-Use `samples/datagen.json` only with Haunt:
+The default Make variables are:
 
-```sh
-build/bin/haunt samples/datagen.json
+```text
+DATAGEN=build/bin/haunt
+TRAINGEN_CONFIG=samples/traingen.json
+TESTGEN_CONFIG=samples/testgen.json
+EQUINOX_LEARNER=equinox-learner
+EQUINOX_CONFIG=samples/equinox.json
 ```
 
-Use `samples/equinox.json` only with Equinox's learner:
+Override the dataset-generation configurations when needed:
 
 ```sh
-equinox-learner -c samples/equinox.json
+make generate TRAINGEN_CONFIG=samples/custom-train.json TESTGEN_CONFIG=samples/custom-test.json
 ```
 
-The paths in both files are relative to the project root, so run these commands
-from the root of Haunt-trainer. Do not create generated files inside `samples/`.
+Override the learner executable or its configuration in the same way:
+
+```sh
+make train EQUINOX_LEARNER=C:/tools/equinox-learner.exe EQUINOX_CONFIG=samples/custom-equinox.json
+```
+
+Run all commands from the root of Haunt-trainer. Do not create generated files
+inside `samples/`.
 
 ## Tests
 
 Build and run Haunt's smoke test with:
 
 ```sh
-make test
+make smoke
 ```
 
 If GNU make is unavailable, use CMake directly:
@@ -129,7 +154,10 @@ Run `make help` for a quick command reference. The main commands are:
 
 ```text
 make        Build Haunt
-make test   Build Haunt and run the smoke test
+make generate  Generate trainset.json and testset.json
+make train   Train the Equinox model
+make pipeline  Generate datasets and train the model
+make smoke  Build Haunt and run the smoke test
 make clean  Remove the build directory
 ```
 
