@@ -1,7 +1,7 @@
 {
   "mode": "offline",
-  "trainset": "dataset.json",
-  "testset": ["dataset.json"],
+  "trainset": "trainset.json",
+  "testset": ["testset.json"],
   "model": "model.bin",
   "hyperparameters": {
     "learning_rate": 1.0,
