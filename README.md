@@ -70,6 +70,69 @@ Haunt plays random self-play games. Draws are discarded, and the winning
 player's moves become labelled samples. Certainty decays for earlier winning
 moves.
 
+## State encoding
+
+Each training sample describes the board immediately before the winning
+player's move. The board is always encoded from that player's perspective:
+their pieces are `friend` pieces and the opponent's pieces are `enemy` pieces.
+This means the same learner can train on games won by either player.
+
+The sample state contains `concepts` and `roles`:
+
+- A concept is `[predicate, constant]`.
+- A role is `[predicate, subject, object]`.
+
+Constants identify the board objects:
+
+| Constants | Objects |
+| --- | --- |
+| `0`-`8` | Squares, numbered left-to-right and top-to-bottom |
+| `9`-`11` | Rows, from top to bottom |
+| `12`-`14` | Columns, from left to right |
+| `15`-`19` | `\\` diagonals, including the short diagonals |
+| `20`-`24` | `/` diagonals, including the short diagonals |
+| `25`-`28` | Lines for rows, columns, diagonals, and anti-diagonals |
+| `29` onward | Pieces currently on the board |
+
+Concept predicates are:
+
+| Predicate | Meaning |
+| --- | --- |
+| `0` | square |
+| `1` | row |
+| `2` | column |
+| `3` | diagonal |
+| `4` | anti-diagonal |
+| `5` | line |
+| `6` | friend piece, owned by the winner |
+| `7` | enemy piece, owned by the loser |
+| `8` | empty square |
+
+Role predicates are:
+
+| Predicate | Meaning |
+| --- | --- |
+| `9` | `on`: a square belongs to a row, column, diagonal, or anti-diagonal |
+| `10` | `occupies`: a piece is on a square |
+| `11` | `parent`: a row, column, or diagonal belongs to its line |
+| `12` | `perpendicular`: the relationship between the row/column lines or diagonal/anti-diagonal lines |
+
+Every sample contains the same structural facts for squares, rows, columns,
+diagonals, and lines. Only the board facts change between samples:
+
+- An empty square adds concept `[8, square]`.
+- An occupied square adds either `[6, piece]` or `[7, piece]`, plus role `[10, piece, square]`.
+- Piece constants are assigned from `29` in square order, skipping empty squares.
+
+The target move is stored in the sample's `goal` as one square number from
+`0` to `8`. It is always an empty square in the state. `certainty` is a
+floating-point value in `(0, 1]`; the final winning move has certainty `1.0`,
+and earlier winning moves receive progressively decayed certainty.
+
+Because the target is one square and every target square is represented as an
+empty-square concept, the Equinox learner configuration uses
+`"goal_concepts": [8]`.
+
 ## 3. Train the Equinox model
 
 After generating the datasets, run:
