@@ -3,5 +3,5 @@ build/
 bin/
 *.exe
 *.json
-!sample/*.json
+!samples/*.json
 *.bin
