@@ -7,7 +7,7 @@ the command line afterward to train and evaluate the model.
 ## Workflow
 
 ```text
-make generate  ->  trainset.json and testset.json  ->  make train  ->  model.bin
+make gen  ->  trainset.json and testset.json  ->  make train  ->  model.bin
 ```
 
 The complete workflow can also be run with one command:
@@ -55,7 +55,7 @@ macOS/Linux: build/bin/haunt
 Generate both datasets with one command:
 
 ```sh
-make generate
+make gen
 ```
 
 This builds Haunt if necessary, then runs it twice:
@@ -117,7 +117,7 @@ EQUINOX_CONFIG=samples/equinox.json
 Override the dataset-generation configurations when needed:
 
 ```sh
-make generate TRAINGEN_CONFIG=samples/custom-train.json TESTGEN_CONFIG=samples/custom-test.json
+make gen TRAINGEN_CONFIG=samples/custom-train.json TESTGEN_CONFIG=samples/custom-test.json
 ```
 
 Override the learner executable or its configuration in the same way:
@@ -154,7 +154,7 @@ Run `make help` for a quick command reference. The main commands are:
 
 ```text
 make        Build Haunt
-make generate  Generate trainset.json and testset.json
+make gen      Generate trainset.json and testset.json
 make train   Train the Equinox model
 make pipeline  Generate datasets and train the model
 make smoke  Build Haunt and run the smoke test

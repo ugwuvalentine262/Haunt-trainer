@@ -4,7 +4,7 @@
 #
 # USAGE
 #   make            configure with CMake and build
-#   make generate   build Haunt and generate the training and test datasets
+#   make gen        build Haunt and generate the training and test datasets
 #   make train      train an Equinox model from the generated datasets
 #   make pipeline   generate both datasets, then train the Equinox model
 #   make smoke      build, then run the smoke test (small dataset)
@@ -63,7 +63,7 @@ EQUINOX_CONFIG  ?= samples/equinox.json
 
 # "Phony" targets are commands, not files. Declaring them stops make from
 # getting confused if a file with the same name ever exists.
-.PHONY: all configure build generate train pipeline smoke clean help
+.PHONY: all configure build gen train pipeline smoke clean help
 
 # The first target is the default one: plain `make` runs `all`, which performs
 # BOTH steps (`build` depends on `configure`, so configure always runs first,
@@ -90,7 +90,7 @@ build: configure
 # separate so the training and test sets can use different sample counts or
 # generation parameters. Override TRAINGEN_CONFIG and TESTGEN_CONFIG when
 # using custom configurations.
-generate: build
+gen: build
 	@echo [haunt] Generating training dataset with $(TRAINGEN_CONFIG)
 	$(DATAGEN) $(TRAINGEN_CONFIG)
 	@echo [haunt] Generating test dataset with $(TESTGEN_CONFIG)
@@ -98,7 +98,7 @@ generate: build
 	@echo [haunt] Datasets generated
 
 # Train the Equinox model. EQUINOX_LEARNER may be a command on PATH or a full
-# path to the executable. Run make generate first unless the configured
+# path to the executable. Run make gen first unless the configured
 # trainset and testset already exist.
 train:
 	@echo [haunt] Training with $(EQUINOX_CONFIG)
@@ -106,9 +106,9 @@ train:
 	@echo [haunt] Training complete
 
 # Run the complete data-generation and training workflow in the required order.
-# A recursive make is used so train starts only after generate has succeeded,
+# A recursive make is used so train starts only after gen has succeeded,
 # while still preserving any variable overrides supplied by the user.
-pipeline: generate
+pipeline: gen
 	$(MAKE) train
 
 # Run the smoke test defined in CMakeLists.txt (tests/smoke.cmake).
@@ -125,7 +125,7 @@ clean:
 help:
 	@echo Haunt-trainer commands:
 	@echo   make             Build Haunt in build/bin/
-	@echo   make generate    Generate trainset.json and testset.json
+	@echo   make gen         Generate trainset.json and testset.json
 	@echo   make train       Train the Equinox model
 	@echo   make pipeline    Generate datasets and train the model
 	@echo   make smoke       Build Haunt and run the smoke test
@@ -143,9 +143,9 @@ help:
 	@echo   EQUINOX_CONFIG=file           Learner config, default samples/equinox.json
 	@echo
 	@echo Examples:
-	@echo   make generate
+	@echo   make gen
 	@echo   make train
-	@echo   make generate TRAINGEN_CONFIG=samples/custom-train.json
+	@echo   make gen TRAINGEN_CONFIG=samples/custom-train.json
 	@echo   make train EQUINOX_LEARNER=C:/tools/equinox-learner.exe
 	@echo
 	@echo Without GNU make, use: cmake -P build.cmake
